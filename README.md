@@ -6,7 +6,17 @@ A Beat Saber 1.40.8 mod that shows the map's lights on Tuya smart lights, over t
 
 It reads the colors that the game has already worked out for the stage. Fades, flashes, boost colors, the newer light groups and Chroma colors therefore all work the same way.
 
-## Build and install
+## Install
+
+You need Beat Saber 1.40.8 on Windows with the mods BSIPA, SiraUtil and BeatSaberMarkupLanguage (BSML). Chroma is optional.
+
+1. Download `TuyaSaber.dll` from the [latest release](https://github.com/SupertoineFR/TuyaSaber/releases/latest).
+2. Put it in the `Plugins` folder of the game.
+3. Start the game and open **TuyaSaber** from the mods list in the main menu.
+4. Press **Connect to Tuya** and follow the steps in the browser on your PC.
+5. Back in the menu, press **Scan**, then select and add your lights.
+
+## Build
 
 Build the library first (see [Rustuya/README.md](Rustuya/README.md)). Then close the game and run:
 
@@ -14,7 +24,7 @@ Build the library first (see [Rustuya/README.md](Rustuya/README.md)). Then close
 dotnet build TuyaSaber -c Release -p:Deploy=true
 ```
 
-This makes one file, `TuyaSaber.dll`, and copies it to the game's `Plugins` folder. That file is all that players need. For another game folder, add `-p:BeatSaberDir=...`. The mod needs BSIPA, SiraUtil and BSML; Chroma is optional.
+This makes one file, `TuyaSaber.dll`, and copies it to the game's `Plugins` folder. For another game folder, add `-p:BeatSaberDir=...`.
 
 The C# part of the library is compiled into the mod. Its native part is embedded, and unpacked to `UserData\TuyaSaber` when the game starts.
 
