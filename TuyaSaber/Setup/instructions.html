@@ -1,0 +1,183 @@
+<section id="instructions">
+<h2>How to get your three values from Tuya</h2>
+
+<p>Tuya is the company behind the Smart Life and Tuya Smart apps. Each of your lights has a secret <strong>local key</strong>. TuyaSaber needs this key to talk to the light over your home network, and only Tuya can give it out.</p>
+<p>To get the keys, you make a free developer account at Tuya and a <strong>cloud project</strong>. A cloud project is a small space on Tuya's website that is allowed to read your device list. You do not need to write any code.</p>
+<p>At the end you will have:</p>
+<ul>
+<li>the <strong>Access ID</strong> (also called Client ID)</li>
+<li>the <strong>Access Secret</strong> (also called Client Secret)</li>
+<li>the <strong>data center</strong>: the group of Tuya servers that holds your app account</li>
+</ul>
+<p><strong>You need:</strong> this computer, and your phone with the Smart Life or Tuya Smart app. Your lights must already work in that app.</p>
+<p><em>Tuya changes its website often. If a name is a little different on your screen, look for the closest match.</em></p>
+
+<h3>Step 1: Look up the region of your app account</h3>
+<ol>
+<li>Open the Smart Life or Tuya Smart app on your phone.</li>
+<li>Tap <strong>Me</strong>, then open the settings (<strong>Setting</strong>, or the gear icon).</li>
+<li>Tap <strong>Account and Security</strong> and look at <strong>Region</strong>. Remember this country.</li>
+<li>Find the country in this table. Remember the data center in the second column.</li>
+</ol>
+<table>
+<thead>
+<tr><th>Region in the app</th><th>Try this data center first</th><th>If that does not work</th></tr>
+</thead>
+<tbody>
+<tr><td>United States, Canada</td><td>Western America</td><td>-</td></tr>
+<tr><td>Mexico, most of South America, Japan, South Korea, New Zealand</td><td>Western America</td><td>Eastern America</td></tr>
+<tr><td>Europe (with the United Kingdom), most of Africa and the Middle East, Australia</td><td>Central Europe</td><td>Western Europe</td></tr>
+<tr><td>Hong Kong, Indonesia, Macao, Malaysia, Myanmar, Philippines, Taiwan, Thailand, Vietnam</td><td>Western America</td><td>Singapore</td></tr>
+<tr><td>Brunei, Cambodia, Laos, Singapore</td><td>Central Europe</td><td>Singapore</td></tr>
+<tr><td>India</td><td>India</td><td>Central Europe</td></tr>
+<tr><td>Mainland China</td><td>China</td><td>-</td></tr>
+</tbody>
+</table>
+<p>Is your country not here, or are you not sure? Look in <a href="https://developer.tuya.com/en/docs/iot/oem-app-data-center-distributed?id=Kafi0ku9l07qb" target="_blank" rel="noopener noreferrer">Tuya's full country list</a>. Some countries are in two lists there, because Tuya added new data centers in 2025. Older apps stay on the old ones.</p>
+
+<h3>Step 2: Create a Tuya developer account</h3>
+<p>This is a new account. It is <strong>not</strong> the same as your account in the phone app.</p>
+<ol>
+<li>Open <a href="https://platform.tuya.com/" target="_blank" rel="noopener noreferrer">platform.tuya.com</a> (the older address <a href="https://iot.tuya.com/" target="_blank" rel="noopener noreferrer">iot.tuya.com</a> also works) and choose to sign up.</li>
+<li>Fill in your country or region, your email address and a password. You can leave the company or organization name empty if it is marked as optional.</li>
+<li>Click <strong>Get Verification Code</strong>. Tuya sends a code to your email. Type it into the form.</li>
+<li>Accept the terms, finish the form and log in.</li>
+<li>If Tuya asks for an <strong>account type</strong> (Individual Developer or Organization), click <strong>Skip this step</strong>. You do not need it.</li>
+</ol>
+
+<h3>Step 3: Create a cloud project</h3>
+<ol>
+<li>Turn off your popup blocker for the Tuya website. It can stop Tuya's service sign-up without showing an error.</li>
+<li>In the menu on the left, click <strong>Cloud</strong>. If you do not see your projects, click <strong>Development</strong> or <strong>Project Management</strong> next.</li>
+<li>Click <strong>Create Cloud Project</strong> and fill in the form:
+<ul>
+<li><strong>Project Name</strong> and <strong>Description</strong>: anything you like, for example "My lights".</li>
+<li><strong>Industry</strong>: <strong>Smart Home</strong>. Another choice is fine too.</li>
+<li><strong>Development Method</strong>: <strong>Smart Home</strong>. This one is important.</li>
+<li><strong>Data Center</strong>: the one you found in step 1. Choose <strong>only one</strong>.</li>
+</ul>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Tuya now shows a list called <strong>Authorize API Services</strong>. These are the things your project is allowed to do. Check that these are in the selected list, and add any that are missing:
+<ul>
+<li><strong>IoT Core</strong> (this one gives access to your devices)</li>
+<li><strong>Authorization Token Management</strong> (it may be called <strong>Authorization</strong>)</li>
+<li><strong>Smart Home Basic Service</strong></li>
+<li><strong>Industry Basic Service</strong> and <strong>Device Status Notification</strong>, if you see them. Tuya's guide selects them too.</li>
+</ul>
+</li>
+<li>Click <strong>Authorize</strong>. If more setup windows follow, you can skip them.</li>
+</ol>
+
+<h3>Step 4: Connect your phone app to the project</h3>
+<ol>
+<li>Open your new project and click the <strong>Devices</strong> tab.</li>
+<li>Look at the data center in the top right corner of the page. It must be the one you chose.</li>
+<li>Click <strong>Link Tuya App Account</strong>, then <strong>Add App Account</strong>. Tuya shows a QR code (a square code for your phone camera).</li>
+<li>Tuya also asks how to link your devices, before or after the QR code. Choose <strong>Automatic Link</strong>. For the permission, <strong>Read</strong> is enough. Click <strong>OK</strong>.</li>
+<li>On your phone, open Smart Life or Tuya Smart and tap <strong>Me</strong>. Tap the scan icon in the top right corner and scan the QR code.</li>
+<li>Confirm the login on your phone.</li>
+<li>Back on the computer, click <strong>All Devices</strong>. <strong>Your lights should be in this list.</strong> If they are not, see "My lights are not in the list" below.</li>
+</ol>
+
+<h3>Step 5: Copy your values into the form</h3>
+<ol>
+<li>In your project, click the <strong>Overview</strong> tab.</li>
+<li>Find <strong>Authorization Key</strong>. Copy the <strong>Access ID/Client ID</strong> and the <strong>Access Secret/Client Secret</strong> into the form on this page.</li>
+<li>In the form, choose the same data center as in your project.</li>
+</ol>
+<p><strong>Keep the Access Secret private</strong>, like a password. Do not show it in a stream, a screenshot or a chat.</p>
+
+<h2>Good to know</h2>
+
+<details>
+<summary>The free period ends. How do I renew it?</summary>
+<p>The <strong>IoT Core</strong> service is a free trial. The first period is usually one month. When it ends, Tuya no longer gives out your device list. You only need to renew when you want to press <strong>Update from Tuya</strong> in the game again, for example for a new light.</p>
+<ol>
+<li>Log in to <a href="https://platform.tuya.com/" target="_blank" rel="noopener noreferrer">Tuya's website</a> and click <strong>Cloud</strong>, then <strong>Cloud Services</strong>.</li>
+<li>Check that your data center is selected in the top right corner.</li>
+<li>Find <strong>IoT Core</strong> and click <strong>View Details</strong>.</li>
+<li>Click <strong>Extend Trial Period</strong>.</li>
+<li>Choose the longest time (for example <strong>6 Months</strong>) and fill in the short form. You can write that you use it for your own lights at home.</li>
+<li>Send the form and wait. Often it takes a few minutes. Tuya says it can take one to two workdays.</li>
+<li>When it is approved, open the TuyaSaber menu in the game and press <strong>Update from Tuya</strong>.</li>
+</ol>
+<p>You do not see <strong>Extend Trial Period</strong>? Go to your project list and click <strong>Upgrade IoT Core Plan</strong>. Choose <strong>Trial Edition</strong> ($0.00) and click <strong>Buy Now</strong>. If Tuya says you cannot choose it again, close the message and look for <strong>Extend Trial Period</strong> there. <strong>You do not need a paid plan.</strong></p>
+<p>Tuya shows pictures of these steps on its <a href="https://support.tuya.com/en/help/_detail/Kc3n6kr7kllhc" target="_blank" rel="noopener noreferrer">help page</a>. If the page looks broken on a phone, use a computer.</p>
+</details>
+
+<details>
+<summary>I reset a light or added it to the app again</summary>
+<p>The light then gets a <strong>new local key</strong>, and the old key stops working. You do not need this page again, because the mod saved your values. In the game, open the TuyaSaber menu and press <strong>Update from Tuya</strong>. Do the same when you add a new light. If your free period has ended, renew it first.</p>
+</details>
+
+<details>
+<summary>I use the app of my light's brand, not Smart Life or Tuya Smart</summary>
+<p>Tuya's QR code is made for the Smart Life and Tuya Smart apps. The app of another brand may not be able to scan it, even if it looks almost the same.</p>
+<p>If it does not work, install Smart Life, create an account and add your lights there. Most lights work the same in that app, but a few devices can lose special functions. Adding a light again also changes its local key.</p>
+</details>
+
+<details>
+<summary>I do not have a real account in the phone app (guest)</summary>
+<p>Do not link a guest account. It can be deleted when you link it. Register a normal account in the app first.</p>
+</details>
+
+<h2>If something goes wrong</h2>
+
+<details>
+<summary>The QR code does not work</summary>
+<ul>
+<li>Scan it with the scan icon under <strong>Me</strong> in Smart Life or Tuya Smart, not with the normal phone camera.</li>
+<li>Turn off browser add-ons that change colors, such as Dark Reader. They can make the code unreadable.</li>
+<li>Does the message say <strong>"You cannot scan the QR code to add a device deployed in another data center"</strong>? Then the data center is wrong. See the next point.</li>
+</ul>
+</details>
+
+<details>
+<summary>My lights are not in the list, or the list is empty</summary>
+<p>The usual reason is the wrong data center. The best one is not always the closest one. For example, for the United Kingdom it is often Central Europe, not Western Europe.</p>
+<ol>
+<li>Open your project, click <strong>Overview</strong>, then <strong>Edit</strong>.</li>
+<li>Remove the old data center and choose the other one from the table in step 1. Save.</li>
+<li>Go to <strong>Devices</strong> and select the new data center in the top right corner.</li>
+<li>Do step 4 again. If it works, choose this data center in the form on this page too.</li>
+</ol>
+<p>Still empty? Check these:</p>
+<ul>
+<li>You linked the account under <strong>Devices</strong> &gt; <strong>Link Tuya App Account</strong>, not under <strong>Users</strong>.</li>
+<li>The lights are in the same app account that scanned the code.</li>
+<li>The app account is not linked to two other projects already. Two is the limit. Click <strong>Unlink</strong> in an old project first.</li>
+<li>The project uses the development method <strong>Smart Home</strong>. If not, create a new project.</li>
+</ul>
+</details>
+
+<details>
+<summary>I see an error code or message from Tuya</summary>
+<table>
+<thead>
+<tr><th>Code or message</th><th>What it means</th><th>What to do</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1004</code> sign invalid</td><td>Most often, the Access Secret is wrong.</td><td>Copy the Access ID and the Access Secret again. Check for missing characters and extra spaces.</td></tr>
+<tr><td><code>2009</code> clientId is invalid, or <code>1005</code> clientId invalid</td><td>Tuya does not accept the Access ID.</td><td>Copy the Access ID again. Check that the data center in the form is the one of your project.</td></tr>
+<tr><td><code>1106</code> permission deny</td><td>Your project is not allowed to see this device or account.</td><td>Do step 4 again and check the data center.</td></tr>
+<tr><td><code>2007</code> IP cross-region</td><td>Tuya thinks you are calling from the region of another data center.</td><td>Check the data center. If you use a VPN, turn it off and try again.</td></tr>
+<tr><td><code>28841001</code> No permission</td><td>You have no IoT Core plan yet.</td><td>Click <strong>Cloud</strong>, then <strong>Cloud Services</strong>, and start the free trial of IoT Core.</td></tr>
+<tr><td><code>28841002</code> "No permissions. Your subscription to cloud development plan has expired"</td><td>The free period has ended.</td><td>Renew it. See "The free period ends" above.</td></tr>
+<tr><td><code>28841004</code> Trial Edition quota is exhausted</td><td>You used all free requests of this month.</td><td>Wait until next month.</td></tr>
+<tr><td><code>28841101</code> or <code>28841106</code> API is not subscribed</td><td>A service from step 3 is missing.</td><td>Click <strong>Cloud</strong>, then <strong>Cloud Services</strong>. Start the free trial of the missing service.</td></tr>
+<tr><td><code>28841105</code> "No permissions. This project is not authorized to call this API"</td><td>The service is there, but your project may not use it yet.</td><td>Open your project, click <strong>Service API</strong>, then <strong>Go to Authorize</strong>. Add the services from step 3.</td></tr>
+<tr><td>"No permission, the data center has been suspended. Please go to the cloud developer platform to enable the data center."</td><td>The data center is not turned on for your project.</td><td>Edit your project. Remove all data centers and save. Then add the right one again and save.</td></tr>
+</tbody>
+</table>
+<p>For other codes, see <a href="https://developer.tuya.com/en/docs/iot/error-code?id=K989ruxx88swc" target="_blank" rel="noopener noreferrer">Tuya's list of error codes</a>.</p>
+</details>
+
+<details>
+<summary>Tuya's own guides</summary>
+<ul>
+<li><a href="https://developer.tuya.com/en/docs/iot/Platform_Configuration_smarthome?id=Kamcgamwoevrx" target="_blank" rel="noopener noreferrer">Create a Smart Home project</a> (with pictures)</li>
+<li><a href="https://developer.tuya.com/en/docs/iot/link-devices?id=Ka471nu1sfmkl" target="_blank" rel="noopener noreferrer">Link your devices</a> (see "Method 3: Link a Tuya app account")</li>
+</ul>
+</details>
+</section>

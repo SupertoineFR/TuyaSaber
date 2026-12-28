@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- netstandard2.0 loads in modern .NET, .NET Framework 4.7.2+ and Unity/Mono. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NativeDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\native'))</NativeDir>
+    <NativeDll>$(NativeDir)\target\release\rustuya_ffi.dll</NativeDll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(NativeDll)" Link="rustuya_ffi.dll" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\..\LICENSE.md" LogicalName="Rustuya.LICENSE.md" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.txt" LogicalName="Rustuya.THIRD-PARTY-NOTICES.txt" />
+    <NativeSource Include="..\..\LICENSE.md;..\..\THIRD-PARTY-NOTICES.txt;$(NativeDir)\src\**\*.rs;$(NativeDir)\Cargo.toml;$(NativeDir)\Cargo.lock;$(NativeDir)\.cargo\config.toml" />
+  </ItemGroup>
+
+  <!-- Builds the Rust DLL when its sources changed. Needs cargo (https://rustup.rs). -->
+  <Target Name="BuildNative" BeforeTargets="BeforeBuild" Inputs="@(NativeSource)" Outputs="$(NativeDll)">
+    <Exec Command="cargo build --release --locked --target-dir target" WorkingDirectory="$(NativeDir)" />
+    <Touch Files="$(NativeDll)" />
+  </Target>
+
+</Project>

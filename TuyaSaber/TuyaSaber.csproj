@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugType>portable</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>0.1.0</Version>
+    <Authors>supertoine and Claude</Authors>
+    <Copyright>Copyright 2026 supertoine. Created by supertoine and Claude.</Copyright>
+    <BeatSaberDir Condition="'$(BeatSaberDir)' == ''">W:\BSManager\BSInstances\1.40.8</BeatSaberDir>
+    <Managed>$(BeatSaberDir)\Beat Saber_Data\Managed</Managed>
+    <RustuyaDir>$(MSBuildProjectDirectory)\..\Rustuya</RustuyaDir>
+    <NativeDll>$(RustuyaDir)\native\target\release\rustuya_ffi.dll</NativeDll>
+    <NativeResource>$(MSBuildProjectDirectory)\obj\rustuya_ffi.dll.gz</NativeResource>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="manifest.json" LogicalName="TuyaSaber.manifest.json" />
+    <EmbeddedResource Include="Menu\*.bsml" LogicalName="TuyaSaber.Menu.%(Filename).bsml" />
+    <EmbeddedResource Include="LICENSE.md" LogicalName="TuyaSaber.LICENSE.md" />
+    <EmbeddedResource Include="THIRD-PARTY-NOTICES.txt" LogicalName="TuyaSaber.THIRD-PARTY-NOTICES.txt" />
+    <EmbeddedResource Include="Setup\*.html" LogicalName="TuyaSaber.Setup.%(Filename).html" />
+    <!-- The library becomes part of the mod, so that the mod is a single DLL. -->
+    <Compile Include="$(RustuyaDir)\src\Rustuya\*.cs" LinkBase="Rustuya" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
+    <Reference Include="0Harmony" HintPath="$(BeatSaberDir)\Libs\0Harmony.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(BeatSaberDir)\Libs\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="BSML" HintPath="$(BeatSaberDir)\Plugins\BSML.dll" Private="false" />
+    <Reference Include="SiraUtil" HintPath="$(BeatSaberDir)\Plugins\SiraUtil.dll" Private="false" />
+    <Reference Include="IPA.Loader" HintPath="$(Managed)\IPA.Loader.dll" Private="false" />
+    <Reference Include="Main" HintPath="$(Managed)\Main.dll" Private="false" />
+    <Reference Include="HMLib" HintPath="$(Managed)\HMLib.dll" Private="false" />
+    <Reference Include="HMRendering" HintPath="$(Managed)\HMRendering.dll" Private="false" />
+    <Reference Include="BGLib.UnityExtension" HintPath="$(Managed)\BGLib.UnityExtension.dll" Private="false" />
+    <Reference Include="BeatmapCore" HintPath="$(Managed)\BeatmapCore.dll" Private="false" />
+    <Reference Include="GameplayCore" HintPath="$(Managed)\GameplayCore.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="BeatSaber.ViewSystem" HintPath="$(Managed)\BeatSaber.ViewSystem.dll" Private="false" />
+    <Reference Include="HMUI" HintPath="$(Managed)\HMUI.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(Managed)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(Managed)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="Zenject" HintPath="$(Managed)\Zenject.dll" Private="false" />
+    <Reference Include="Zenject-usage" HintPath="$(Managed)\Zenject-usage.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- The native part of the library is embedded compressed. NativeLibrary.cs unpacks it. -->
+  <UsingTask TaskName="GZipFile" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Target ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(Path.GetDirectoryName(Target));
+        using (var input = File.OpenRead(Source))
+        using (var output = File.Create(Target))
+        using (var zip = new GZipStream(output, CompressionLevel.Optimal))
+          input.CopyTo(zip);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="PackNative" BeforeTargets="AssignTargetPaths" Inputs="$(NativeDll)" Outputs="$(NativeResource)">
+    <Error Condition="!Exists('$(NativeDll)')" Text="Build the library first, see Rustuya\README.md." />
+    <GZipFile Source="$(NativeDll)" Target="$(NativeResource)" />
+  </Target>
+  <Target Name="EmbedNative" AfterTargets="PackNative" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <EmbeddedResource Include="$(NativeResource)" LogicalName="TuyaSaber.rustuya_ffi.dll.gz" />
+    </ItemGroup>
+  </Target>
+
+  <!-- dotnet build -c Release -p:Deploy=true installs the mod. The game must be closed. -->
+  <Target Name="DeployMod" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BeatSaberDir)\Plugins" />
+  </Target>
+
+</Project>

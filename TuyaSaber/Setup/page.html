@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TuyaSaber: connect your lights</title>
+<style nonce="{{nonce}}">
+  :root {
+    color-scheme: light dark;
+    --back: #f6f7f9; --card: #ffffff; --text: #1b1f27; --soft: #59616f; --line: #d9dde4;
+    --accent: #0a62c9; --on-accent: #ffffff; --good: #12703a; --bad: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --back: #12151b; --card: #1b2029; --text: #e8ebf0; --soft: #a3acba; --line: #323a47;
+      --accent: #6fb0ff; --on-accent: #0b1a2c; --good: #6fd198; --bad: #ff9a92;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--back); color: var(--text); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+  header, main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 36px; }
+  h1 { margin: 0 0 4px; font-size: 30px; line-height: 1.25; }
+  header p { margin: 0; color: var(--soft); max-width: 65ch; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; padding-top: 28px; padding-bottom: 64px; align-items: start; }
+  form { position: sticky; top: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  form h2 { margin: 0 0 14px; font-size: 20px; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; font-size: 15px; }
+  input, select, button { font: inherit; width: 100%; padding: 10px 12px; border-radius: 8px; }
+  input, select { border: 1px solid var(--line); background: var(--back); color: var(--text); }
+  button { margin-top: 20px; border: 0; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  button.plain { margin-top: 10px; background: none; color: var(--accent); font-weight: 400; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #result { margin: 14px 0 0; overflow-wrap: anywhere; }
+  #result:empty { display: none; }
+  .good { color: var(--good); } .bad { color: var(--bad); }
+  .note { margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
+  #instructions { max-width: 68ch; }
+  #instructions h2 { margin: 32px 0 8px; font-size: 22px; line-height: 1.3; }
+  #instructions h2:first-child { margin-top: 0; }
+  #instructions h3 { margin: 24px 0 6px; font-size: 18px; }
+  #instructions li { margin: 6px 0; }
+  #instructions a { color: var(--accent); }
+  #instructions code { font: 15px/1.4 Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; overflow-wrap: anywhere; }
+  #instructions details { margin: 12px 0; padding: 10px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  #instructions summary { cursor: pointer; font-weight: 600; }
+  #instructions table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  #instructions th, #instructions td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } form { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Connect your lights to TuyaSaber</h1>
+  <p>The mod controls your lights directly over your home network. For that, it needs the key of each light, and only Tuya can give it out. You do this once.</p>
+</header>
+<main data-account="{{account}}">
+  <div>{{instructions}}</div>
+  <form id="form" autocomplete="off">
+    <h2>Your Tuya project</h2>
+    <label for="id">Access ID</label>
+    <input id="id" maxlength="128" spellcheck="false" autocapitalize="off" autocomplete="off" required>
+    <label for="secret">Access Secret</label>
+    <input id="secret" type="password" maxlength="128" autocomplete="off" required>
+    <label for="region">Data center</label>
+    <select id="region" required><option value="">Choose…</option>{{regions}}</select>
+    <button id="connect">Connect</button>
+    <p id="result" role="status"></p>
+    <button id="forget" type="button" class="plain" hidden>Forget the saved access data</button>
+    <p class="note">This page comes from the mod on your own PC. What you enter is sent only to Tuya, and saved encrypted for your Windows account.</p>
+  </form>
+</main>
+<script nonce="{{nonce}}">
+  const byId = id => document.getElementById(id);
+  const post = (action, body) => fetch(location.pathname + action, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
+  }).then(r => { if (!r.ok) throw new Error(); return r.json(); });
+  const show = (text, kind) => { byId('result').textContent = text; byId('result').className = kind || ''; };
+  const closed = 'The mod no longer answers. Open this page again from the TuyaSaber menu in the game.';
+
+  byId('forget').hidden = document.querySelector('main').dataset.account !== 'saved';
+  byId('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    byId('connect').disabled = true;
+    show('Asking Tuya for your devices…');
+    try {
+      const answer = await post('connect', {
+        AccessId: byId('id').value, Secret: byId('secret').value, Region: byId('region').value
+      });
+      show(answer.success ? answer.message + ' You can close this page and go back to the game.' : answer.message,
+        answer.success ? 'good' : 'bad');
+      if (answer.success) { byId('secret').value = ''; byId('forget').hidden = false; }
+    } catch { show(closed, 'bad'); }
+    byId('connect').disabled = false;
+  });
+  byId('forget').addEventListener('click', async () => {
+    try { show((await post('forget')).message, 'good'); byId('forget').hidden = true; }
+    catch { show(closed, 'bad'); }
+  });
+  setInterval(() => post('alive').catch(() => {}), 20000);
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+bin/
+obj/
+target/
+.vs/
+
+# Hold Tuya credentials and local keys
+devices.json
+keys/
+*.dat

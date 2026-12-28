@@ -1,0 +1,29 @@
+<horizontal spacing='4' pad='2' child-expand-height='false'>
+  <vertical spacing='1' pref-width='78' child-expand-height='false'>
+    <text text='Your lights' font-size='5' align='Center' />
+    <list id='list' select-cell='select' visible-cells='7' list-width='74' expand-cell='true' show-scrollbar='true' />
+  </vertical>
+  <vertical spacing='1' pref-width='70' child-expand-height='false'>
+    <text text='All lights' font-size='5' align='Center' />
+    <bool-setting text='Enabled' value='enabled' apply-on-change='true' hover-hint='Use the lights during songs' />
+    <slider-setting text='Intensity' value='intensity' min='0' max='1' increment='0.05' formatter='percent' apply-on-change='true' hover-hint='Purer colors and more contrast' />
+    <slider-setting text='Brightness' value='brightness' min='0.1' max='1' increment='0.05' formatter='percent' apply-on-change='true' />
+    <horizontal spacing='1' child-expand-width='false'>
+      <button text='Test all' on-click='test-all' hover-hint='Fades every light through red, green and blue' pref-width='30' />
+    </horizontal>
+    <text text='Presets' font-size='5' align='Center' hover-hint='Set the lights in the Tuya app, then save them here' />
+    <horizontal spacing='1' child-expand-width='false'>
+      <text text='~menu-text' font-size='4' pref-width='26' />
+      <button text='Save' on-click='save-menu' interactable='~idle' pref-width='14' hover-hint='Show the lights in the menu as they are right now' />
+      <button text='Show' on-click='show-menu' interactable='~has-menu' pref-width='14' />
+      <button text='Clear' on-click='clear-menu' interactable='~has-menu' pref-width='14' />
+    </horizontal>
+    <horizontal spacing='1' child-expand-width='false'>
+      <text text='~exit-text' font-size='4' pref-width='26' />
+      <button text='Save' on-click='save-exit' interactable='~idle' pref-width='14' hover-hint='Leave the lights as they are right now when the game closes' />
+      <button text='Show' on-click='show-exit' interactable='~has-exit' pref-width='14' />
+      <button text='Clear' on-click='clear-exit' interactable='~has-exit' pref-width='14' />
+    </horizontal>
+    <text text='~preset-status' font-size='3.2' align='Center' color='#aaaaaa' word-wrapping='true' pref-width='70' pref-height='8' />
+  </vertical>
+</horizontal>

@@ -1,0 +1,36 @@
+<bg>
+  <vertical active='~no-light'>
+    <text text='Select a light to change it' font-size='5' align='Center' />
+  </vertical>
+  <bg active='~has-light'>
+    <vertical anchor-min='0 0.85' anchor-max='1 1' size-delta='0 0' child-expand-height='false'>
+      <text text='~title' font-size='5' align='Center' />
+      <text text='~status' font-size='3.5' align='Center' color='#aaaaaa' />
+    </vertical>
+    <scrollable-settings-container anchor-min='0 0.16' anchor-max='1 0.84' size-delta='-10 0' anchored-position='0 0'>
+      <bool-setting text='Use this light' value='use' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows left lasers' value='left' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows right lasers' value='right' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows center lights' value='center' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows ring lights' value='rings' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows back lights' value='back' get-event='refresh' apply-on-change='true' />
+      <slider-setting text='Brightness' value='brightness' min='0.1' max='1' increment='0.05' formatter='percent' get-event='refresh' apply-on-change='true' />
+      <slider-setting text='Smoothing' value='smoothing' min='0' max='2' increment='0.1' formatter='seconds' get-event='refresh' apply-on-change='true' hover-hint='Blends flashes into calmer, later changes' />
+      <bool-setting text='Is a bulb' value='bulb' get-event='refresh' apply-on-change='true' hover-hint='On for bulbs, off for LED strips and wall washers. Try the other one if the test shows nothing.' />
+      <slider-setting text='Changes per second' value='rate' min='1' max='40' increment='1' integer-only='true' get-event='refresh' apply-on-change='true' hover-hint='Lower this if the light lags behind. Tested: 40 for bulbs, 4 for strips and washers.' />
+    </scrollable-settings-container>
+    <horizontal anchor-min='0 0' anchor-max='1 0.13' size-delta='0 0' spacing='3' child-align='MiddleCenter' child-expand-width='false'>
+      <button text='Test' on-click='test' pref-width='26' hover-hint='Fades this light through red, green and blue' />
+      <button text='Remove' click-event='ask-remove' pref-width='26' />
+    </horizontal>
+  </bg>
+  <modal show-event='ask-remove' hide-event='close-remove' size-delta-x='74' size-delta-y='28' click-off-closes='true'>
+    <vertical pad='3' spacing='2'>
+      <text text='~remove-question' align='Center' font-size='4' word-wrapping='true' />
+      <horizontal spacing='3'>
+        <button text='Cancel' click-event='close-remove' />
+        <button text='Remove' on-click='remove' click-event='close-remove' />
+      </horizontal>
+    </vertical>
+  </modal>
+</bg>

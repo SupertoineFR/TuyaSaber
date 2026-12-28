@@ -1,0 +1,13 @@
+<vertical spacing='1' pad='2' child-expand-height='false'>
+  <text text='Add a light' font-size='5' align='Center' />
+  <list id='list' select-cell='select' visible-cells='5' list-width='80' expand-cell='true' show-scrollbar='true' />
+  <text text='~status' font-size='3.5' align='Center' color='#aaaaaa' word-wrapping='true' pref-height='12' pref-width='84' />
+  <horizontal spacing='3' pref-height='9' child-expand-width='false'>
+    <button text='Scan' on-click='scan' interactable='~can-scan' pref-width='26' />
+    <button text='Add' on-click='add' interactable='~can-add' pref-width='26' />
+  </horizontal>
+  <horizontal spacing='3' pref-height='9' child-expand-width='false'>
+    <button text='~update-text' on-click='update' interactable='~can-update' pref-width='40' hover-hint='Gets the names and keys of your devices from Tuya. Needs internet.' />
+    <button text='Account' on-click='account' pref-width='26' hover-hint='Opens the account setup in the browser on your PC' />
+  </horizontal>
+</vertical>
