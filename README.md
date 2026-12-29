@@ -1,6 +1,6 @@
 # TuyaSaber
 
-A Beat Saber 1.40.8 mod that shows the map's lights on Tuya smart lights, over the local network.
+Sync your tuya lights to beat saber's lights!
 
 **⚠ This mod makes real lights flash. Do not use it if you, or anyone who can see the lights, has epilepsy or is sensitive to flashing lights. ⚠**
 
@@ -8,11 +8,16 @@ It reads the colors that the game has already worked out for the stage. Fades, f
 
 ## Install
 
-You need Beat Saber 1.40.8 on Windows with the mods BSIPA, SiraUtil and BeatSaberMarkupLanguage (BSML). Chroma is optional.
+Only tested for Beat Saber 1.40.8 on Windows.  
+
+Dependencies: [BSIPA](https://github.com/nike4613/BeatSaber-IPA-Reloaded), [SiraUtil](https://github.com/Auros/SiraUtil) and [BeatSaberMarkupLanguage (BSML)](https://github.com/monkeymanboy/BeatSaberMarkupLanguage).  
+[Chroma](https://github.com/Aeroluna/Heck) optional, but highly recomended.  
+All of these mods can be installed using the [BSManager](https://www.bsmanager.io/) client.
+
 
 1. Download `TuyaSaber.dll` from the [latest release](https://github.com/SupertoineFR/TuyaSaber/releases/latest).
 2. Put it in the `Plugins` folder of the game.
-3. Start the game and open **TuyaSaber** from the mods list in the main menu.
+3. Start the game and open **TuyaSaber** from the mods list in the main menu (on your left).
 4. Press **Connect to Tuya** and follow the steps in the browser on your PC.
 5. Back in the menu, press **Scan**, then select and add your lights.
 
@@ -32,9 +37,9 @@ The C# part of the library is compiled into the mod. Its native part is embedded
 
 Open **TuyaSaber** from the mods list in the main menu.
 
-- **Left:** scan the network and add lights. A removed light is offered here again, with its old settings.
-- **Center:** your lights, the settings for all of them, and the presets.
-- **Right:** the selected light: which parts of the stage it shows, brightness, smoothing, type and speed. **Test** fades it slowly through some colors, to see which light it is.
+- **Left:** scan the network and add lights. If you remove a light, and select it again, it will retain its old settings.
+- **Center:** Currenrly selected lights, aswell as the light presets. If you do not have any presets, thei'll go back to whatever they were set to before starting a beat saber map.
+- **Right:** Select a light in the center area, and its settings shows up here: which parts of the stage it shows, brightness, smoothing, type and speed. **Test** fades it slowly through an RGB cycle, to see which light it is.
 
 ### Tuya account
 
