@@ -76,6 +76,7 @@ internal sealed class LightView : BSMLAutomaticViewController
         }
         NotifyPropertyChanged(nameof(HasLight));
         NotifyPropertyChanged(nameof(NoLight));
+        NotifyPropertyChanged(nameof(UsesZones));
         NotifyPropertyChanged(nameof(Title));
         NotifyPropertyChanged(nameof(RemoveQuestion));
         RefreshStatus();
@@ -84,7 +85,7 @@ internal sealed class LightView : BSMLAutomaticViewController
     private void RefreshStatus()
     {
         string status = _light is null ? "" : LightsView.StatusOf(_light);
-        if (_light is not null && ZonesNow == Zones.None)
+        if (UsesZones && ZonesNow == Zones.None)
             status += ". Shows nothing: choose a part of the stage";
         if (_message.Length > 0)
             status += ". " + _message;
@@ -161,6 +162,21 @@ internal sealed class LightView : BSMLAutomaticViewController
             RefreshStatus();
         }
     }
+
+    [UIValue("static")]
+    private bool Static
+    {
+        get => _light?.Settings.Static ?? false;
+        set
+        {
+            Change(s => s.Static = value);
+            NotifyPropertyChanged(nameof(UsesZones));
+        }
+    }
+
+    /// <summary>A static light follows the platform instead of the parts of the stage.</summary>
+    [UIValue("uses-zones")]
+    private bool UsesZones => _light is { Settings.Static: false };
 
     [UIValue("left")]
     private bool Left { get => (ZonesNow & Zones.Left) != 0; set => ChangeZone(Zones.Left, value); }

@@ -3,7 +3,7 @@
   "id": "TuyaSaber",
   "name": "TuyaSaber",
   "author": "supertoine & Claude",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Shows the lights of the map on Tuya smart lights.",
   "gameVersion": "1.40.8",
   "dependsOn": {

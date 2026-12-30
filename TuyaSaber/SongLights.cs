@@ -13,7 +13,11 @@ namespace TuyaSaber;
 /// </summary>
 internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
 {
+    // Darker colors have no clear hue.
+    private const float DarkestPlatform = 0.02f;
+
     private readonly LightWithIdManager _manager;
+    private readonly ColorManager _colors;
     private readonly IGamePause _pause;
     private readonly PluginConfig _config;
     private readonly LightRig _rig;
@@ -23,13 +27,17 @@ internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
     private readonly Dictionary<int, Zones> _zones = new();
     private readonly HashSet<int> _chromaIds = new();
     private readonly List<Output> _outputs = new();
+    private RectangleFakeGlowLightWithId? _platform;
+    private Rgb _platformColor;
     private bool _active;
     private bool _paused;
 
     public SongLights(
-        LightWithIdManager manager, IGamePause pause, PluginConfig config, LightRig rig, IPA.Logging.Logger log)
+        LightWithIdManager manager, ColorManager colors, IGamePause pause, PluginConfig config, LightRig rig,
+        IPA.Logging.Logger log)
     {
         _manager = manager;
+        _colors = colors;
         _pause = pause;
         _config = config;
         _rig = rig;
@@ -41,6 +49,8 @@ internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
         if (!_config.Enabled)
             return;
         _rig.Connect();
+        // The platform has no color yet, and some stages only set one with the first light event.
+        _platformColor = ToRgb(_colors.ColorForType(EnvironmentColorType.Color0, false)).AtFullLevel();
         foreach (var entry in _rig.Lights)
         {
             var settings = entry.Settings;
@@ -51,8 +61,11 @@ internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
                 _log.Warn($"{light.Name}: unknown zones \"{settings.Zones}\", using All.");
                 zones = Zones.All;
             }
-            _outputs.Add(new Output(light, settings, zones));
+            var output = new Output(light, settings, zones);
+            _outputs.Add(output);
             light.Start();
+            if (settings.Static)
+                Show(output, 0); // Otherwise it would be dark until the first frame of the song.
         }
         _pause.didPauseEvent += OnPause;
         _pause.didResumeEvent += OnResume;
@@ -61,10 +74,25 @@ internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
 
     public void LateTick()
     {
-        if (!_active || _paused || _outputs.Count == 0)
+        if (!_active || _outputs.Count == 0)
             return;
+        float seconds = Time.unscaledDeltaTime;
+        if (!_paused)
+            ReadStage(seconds);
+        foreach (var output in _outputs)
+        {
+            if (!_paused || output.Settings.Static)
+                Show(output, seconds);
+        }
+    }
+
+    private void ReadStage(float seconds)
+    {
         if (_zones.Count == 0)
+        {
             FindZones();
+            _platform = Object.FindObjectOfType<RectangleFakeGlowLightWithId>();
+        }
 
         _stage.Clear();
         _chromaIds.Clear();
@@ -84,17 +112,31 @@ internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
                 Add(zone.Value, color);
         }
 
-        float seconds = Time.unscaledDeltaTime;
         _stage.Update(seconds);
-        foreach (var output in _outputs)
-        {
-            float smoothing = output.Settings.Smoothing;
-            float share = smoothing > 0 ? 1 - Mathf.Exp(-seconds / smoothing) : 1;
-            var target = _stage.Mix(output.Zones).Intensify(Mathf.Clamp01(_config.Intensity), _stage.Peak);
-            output.Color = output.Color.MoveTowards(target, share);
-            var shown = output.Pacer?.Next(output.Color, seconds) ?? output.Color;
-            output.Light.SetColor(shown.ToTuya(_config.Brightness * output.Settings.Brightness));
-        }
+
+        // The game never dims the platform, so only its color matters. Some stages have no platform, and maps and
+        // other mods can hide it. The center lights are what it follows on most stages.
+        var platform = _platform != null && _platform.isRegistered
+            ? ToRgb(_platform.color) : _stage.Mix(Zones.Center);
+        if (platform.Level > DarkestPlatform)
+            _platformColor = platform.AtFullLevel();
+    }
+
+    private void Show(Output output, float seconds)
+    {
+        bool isStatic = output.Settings.Static;
+        float intensity = Mathf.Clamp01(_config.Intensity);
+        var target = isStatic
+            ? _platformColor.Intensify(intensity, 1)
+            : _stage.Mix(output.Zones).Intensify(intensity, _stage.Peak);
+        float smoothing = output.Settings.Smoothing;
+        float share = smoothing > 0 && !output.IsNew ? 1 - Mathf.Exp(-seconds / smoothing) : 1;
+        output.IsNew = false;
+        output.Color = output.Color.MoveTowards(target, share);
+        // Halfway between two colors is darker than both, which would show as a dip.
+        var color = isStatic ? output.Color.AtFullLevel() : output.Color;
+        var shown = output.Pacer?.Next(color, seconds) ?? color;
+        output.Light.SetColor(shown.ToTuya(_config.Brightness * output.Settings.Brightness));
     }
 
     public void Dispose()
@@ -109,6 +151,8 @@ internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
             output.Light.Stop();
     }
 
+    private static Rgb ToRgb(Color color) => new(Mathf.Max(0, color.r), Mathf.Max(0, color.g), Mathf.Max(0, color.b));
+
     private void Add(Zones zone, Color color) => _stage.Add(zone, color.r, color.g, color.b, color.a);
 
     private Zones ZoneOf(int id) => _zones.TryGetValue(id, out var zone) ? zone : Zones.Center;
@@ -118,6 +162,8 @@ internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
         _paused = true;
         foreach (var output in _outputs)
         {
+            if (output.Settings.Static)
+                continue;
             output.Color = default;
             output.Pacer?.Reset();
             output.Light.SetColor(output.Color.ToTuya(0));
@@ -174,5 +220,6 @@ internal sealed class SongLights : IInitializable, ILateTickable, IDisposable
         public readonly SlowLightPacer? Pacer =
             settings.MaxRate is > 0 and < 15 ? new SlowLightPacer(settings.MaxRate) : null;
         public Rgb Color;
+        public bool IsNew = settings.Static; // It starts with its color instead of fading in.
     }
 }

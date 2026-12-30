@@ -26,6 +26,13 @@ internal readonly struct Rgb(float r, float g, float b)
 
     public float Level => Math.Max(R, Math.Max(G, B));
 
+    /// <summary>The same color at full brightness. Black stays black.</summary>
+    public Rgb AtFullLevel()
+    {
+        float max = Level;
+        return max > 0 ? new Rgb(R / max, G / max, B / max) : default;
+    }
+
     /// <summary>The largest difference in one channel.</summary>
     public float DistanceTo(Rgb other) =>
         Math.Max(Math.Abs(R - other.R), Math.Max(Math.Abs(G - other.G), Math.Abs(B - other.B)));

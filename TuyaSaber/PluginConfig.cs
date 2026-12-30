@@ -40,6 +40,9 @@ internal class LightConfig
     /// <summary>The parts of the stage to show: any of Back, Rings, Left, Right and Center, or All.</summary>
     public virtual string Zones { get; set; } = "All";
 
+    /// <summary>Always on, in the color of the platform that the player stands on. Ignores the zones.</summary>
+    public virtual bool Static { get; set; }
+
     /// <summary>28 for the bulbs, 27 for the strip and wall washers.</summary>
     public virtual int MusicDataPoint { get; set; } = 27;
 

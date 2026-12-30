@@ -209,7 +209,7 @@ internal sealed class LightRig(PluginConfig config, DeviceBook book, IPA.Logging
         if (!device.IsBulb)
             return settings;
         // Two bulbs together cover the whole stage, so that every flash shows on at least one.
-        int bulbs = others.Count(l => l.MusicDataPoint == TuyaMusicMode.BulbDataPoint);
+        int bulbs = others.Count(l => !l.Static && l.MusicDataPoint == TuyaMusicMode.BulbDataPoint);
         settings.Zones = bulbs % 2 == 0 ? "Left, Rings, Center" : "Right, Back, Center";
         settings.MusicDataPoint = TuyaMusicMode.BulbDataPoint;
         settings.MaxRate = BulbRate;

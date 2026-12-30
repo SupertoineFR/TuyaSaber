@@ -39,13 +39,19 @@ Open **TuyaSaber** from the mods list in the main menu.
 
 - **Left:** scan the network and add lights. If you remove a light, and select it again, it will retain its old settings.
 - **Center:** Currenrly selected lights, aswell as the light presets. If you do not have any presets, thei'll go back to whatever they were set to before starting a beat saber map.
-- **Right:** Select a light in the center area, and its settings shows up here: which parts of the stage it shows, brightness, smoothing, type and speed. **Test** fades it slowly through an RGB cycle, to see which light it is.
+- **Right:** Select a light in the center area, and its settings shows up here: static light, which parts of the stage it shows, brightness, smoothing, type and speed. **Test** fades it slowly through an RGB cycle, to see which light it is.
 
 ### Tuya account
 
 A light can only be controlled if its local key is known, and only Tuya can give it out. Press **Connect to Tuya**: the steps open in the browser on your PC. This is needed once.
 
 Afterwards, **Update from Tuya** gets the names and keys again. Use it after pairing, re-pairing or renaming a light. Playing needs no internet.
+
+### Static light
+
+Turn on **Static light** for a light that should never go dark during a song. It shows the color of the platform you stand on: always on, and changing its color along with the stage. It also stays on during a pause.
+
+The parts of the stage do not matter for it. Brightness works as usual, and **Smoothing** makes its color changes softer.
 
 ### Presets
 
@@ -58,7 +64,7 @@ Without a preset, the lights are left alone, and go back to how they were before
 
 LED strips do not report which scene they show, only when it starts. If the menu says that the scene is unknown, pick the scene again in the app and save once more. Patterns painted on single segments are not saved.
 
-During a pause, the lights go dark.
+During a pause, the lights go dark, except static lights.
 
 ## Files
 

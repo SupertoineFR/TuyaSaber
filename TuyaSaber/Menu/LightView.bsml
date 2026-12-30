@@ -9,11 +9,12 @@
     </vertical>
     <scrollable-settings-container anchor-min='0 0.16' anchor-max='1 0.84' size-delta='-10 0' anchored-position='0 0'>
       <bool-setting text='Use this light' value='use' get-event='refresh' apply-on-change='true' />
-      <bool-setting text='Shows left lasers' value='left' get-event='refresh' apply-on-change='true' />
-      <bool-setting text='Shows right lasers' value='right' get-event='refresh' apply-on-change='true' />
-      <bool-setting text='Shows center lights' value='center' get-event='refresh' apply-on-change='true' />
-      <bool-setting text='Shows ring lights' value='rings' get-event='refresh' apply-on-change='true' />
-      <bool-setting text='Shows back lights' value='back' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Static light' value='static' get-event='refresh' apply-on-change='true' hover-hint='Always on, even in a pause. Has the color of the platform you stand on.' />
+      <bool-setting text='Shows left lasers' value='left' interactable='~uses-zones' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows right lasers' value='right' interactable='~uses-zones' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows center lights' value='center' interactable='~uses-zones' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows ring lights' value='rings' interactable='~uses-zones' get-event='refresh' apply-on-change='true' />
+      <bool-setting text='Shows back lights' value='back' interactable='~uses-zones' get-event='refresh' apply-on-change='true' />
       <slider-setting text='Brightness' value='brightness' min='0.1' max='1' increment='0.05' formatter='percent' get-event='refresh' apply-on-change='true' />
       <slider-setting text='Smoothing' value='smoothing' min='0' max='2' increment='0.1' formatter='seconds' get-event='refresh' apply-on-change='true' hover-hint='Blends flashes into calmer, later changes' />
       <bool-setting text='Is a bulb' value='bulb' get-event='refresh' apply-on-change='true' hover-hint='On for bulbs, off for LED strips and wall washers. Try the other one if the test shows nothing.' />
